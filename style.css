@@ -622,3 +622,27 @@ body{background:radial-gradient(circle at top,#1d3227 0,#0e1c16 60%,#09120f 100%
 @media(max-width:350px){.v5-hero .person{gap:8px}}
 
 #hoa-update[hidden]{display:none}#hoa-update{position:fixed;z-index:100;left:10px;right:10px;top:10px;margin:auto;max-width:440px;background:#1a2c20;border:1px solid #dfb86e;color:#f9e7bd;padding:12px;border-radius:10px;box-shadow:0 6px 25px #000a;font:600 14px/1.35 system-ui}#hoa-update button{padding:9px 14px;background:#d4ad65;color:#241b0e;border:0;border-radius:5px;margin:6px 6px 0 0;font-weight:700;cursor:pointer}#hoa-update button:last-child{background:#334737;color:#f9e7bd}
+/* V11 — Heraldry & World */
+.v11-editor{display:grid;gap:12px;min-width:0;margin:6px 0 10px}
+.v11-preview{display:flex;align-items:center;gap:18px;border:1px solid #a68a4e;border-radius:12px;background:radial-gradient(ellipse at 30% 50%,#3f5537,#14271e 70%);padding:12px}
+.v11-preview svg.arms.big{flex:0 0 112px;width:112px;height:146px;max-width:45%;filter:drop-shadow(0 5px 5px #0008)}
+.v11-preview>div{display:grid;gap:5px;min-width:0}.v11-preview strong{font:700 1.15rem/1.2 var(--serif);color:#f5dfa4}.v11-preview small{color:#c6c7ad;font-size:.75rem}
+.v11-label{font:700 .88rem/1.2 var(--serif);color:#e8ce90;border-bottom:1px solid #9d7c4655;padding-bottom:5px}
+.v11-colors,.v11-divisions,.v11-charges{display:grid;gap:6px}
+.v11-colors{grid-template-columns:repeat(7,minmax(0,1fr))}
+.v11-divisions,.v11-charges{grid-template-columns:repeat(4,minmax(0,1fr))}
+.v11-editor .v11-swatch{width:100%;height:auto;min-width:0;min-height:44px;padding:5px 2px;background:linear-gradient(145deg,#304637,#13251b);border:1px solid #9b8048;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;color:#edce82}
+.v11-editor .v11-swatch[aria-pressed=true]{border:2px solid #f3d48b;background:linear-gradient(145deg,#716035,#2c3422);box-shadow:0 0 0 1px #e6ba63,inset 0 0 12px #ecb95522}
+.v11-editor .v11-swatch i{width:min(27px,90%);height:auto;aspect-ratio:1;border-radius:8px;box-shadow:0 2px 3px #0007,inset 0 0 6px #ffffff18}
+.v11-editor .v11-swatch svg{width:36px;height:42px;max-width:95%}.v11-editor .v11-charge svg{width:45px;height:42px}
+.v11-editor .v11-swatch small{font:500 .58rem/1.13 var(--sans);color:#e1d8be;text-align:center;overflow-wrap:anywhere;max-width:100%}
+.v11-editor .v11-charge{min-height:75px}.v11-symbolgroup{display:grid;gap:6px}
+.v11-symbolgroup h4{margin:0;color:#d9bd7a;font:600 .75rem/1.2 var(--serif)}
+.v11-home{position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#17342b55,#16291844),var(--v11-land) center/cover no-repeat;min-height:95px;isolation:isolate}
+.v11-home:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#17291a90,transparent 58%);z-index:-1}
+.v11-home img{height:92%;width:auto;max-width:84%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(2px 4px 3px #0008)}
+.v11-townart{object-fit:cover;image-rendering:pixelated}.k7-place .v11-townart{height:100%;min-height:80px;object-fit:cover}
+.v11-map .m-sea{fill:#4a8394;stroke:#a8c2ae;stroke-width:.35}.v11-map .m-road{stroke:#f8e4ae;stroke-width:1;stroke-dasharray:1.6 1.2;opacity:.72}.v11-map .m-road.near{stroke:#8b552d;stroke-width:1.3;stroke-dasharray:1.8 .8;opacity:1}
+.v11-map .m-town{fill:#543e26;stroke:#f8e1a3;stroke-width:.95}.v11-map .m-ring{stroke:#f3be51;stroke-width:1.6}.v11-map .m-name{fill:#fff0c7!important;stroke:#263327!important;font-family:Georgia,serif;font-size:3.3px}.v11-map .m-d{fill:#4c351d;stroke:#f7e4b7}
+.primary[data-a=year]{color:#ffe8ad!important;text-shadow:0 1px 2px #14271a!important}.primary[data-a=year] small{color:#f0dfb8!important;text-shadow:0 1px 1px #10231a}
+@media(max-width:350px){.v11-editor .v11-charge{min-height:67px}.v11-editor .v11-charge svg{height:33px}.v11-colors{grid-template-columns:repeat(4,minmax(0,1fr))}}
