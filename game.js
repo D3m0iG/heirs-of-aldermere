@@ -12,6 +12,11 @@
   var sug = H.suggestion();
   sug.origin = 'serf'; sug.diff = 'normal'; sug.perks = []; sug.mode = 'free'; sug.scenario = 'standard'; sug.arms = H.randomArms();
   var nameTouched = false;
+  var geoCountry = 'PT', geoBirth = 'pt-sacavem';
+  function geoFields(){
+    var list = H.geo.list(geoCountry);
+    return '<fieldset class="field free-only"><legend>Real-world origin (pilot)</legend><label for="geo-country">Country</label><select id="geo-country" name="geo-country">'+H.geo.options().concat([{id:'legacy',name:'Aldermere (classic)'}]).map(function(c){return '<option value="'+h(c.id)+'"'+(geoCountry===c.id?' selected':'')+'>'+h(c.name)+'</option>';}).join('')+'</select><label for="geo-birth">Birthplace</label><select id="geo-birth" name="geo-birth"'+(!list.length?' disabled':'')+'>'+list.map(function(p){return '<option value="'+h(p.id)+'"'+(p.id===geoBirth?' selected':'')+'>'+h(p.name+' · '+p.region)+'</option>';}).join('')+'</select><p class="note">Portugal and England pilot: four settlements per country. The map, court and political rules remain the original fictional model for now. Daily challenges use classic Aldermere.</p></fieldset>';
+  }
   var v5Pane = {family:'household',estate:'residence',realm:'map',chron:'history'};
   var v5Locked = {};
   var v5Actions = [];
@@ -258,7 +263,7 @@ function portrait(p,o){
       '<p class="motto">One life at a time. The house must last until 1800.</p></header>' +
       sceneCanvas('landed') +
       '<main class="pad stack" style="padding-top:14px">' +
-        '<p>You are sixteen in the kingdom of Aldermere, with a few coins and a rented hovel. ' +
+        '<p>You are sixteen, with a few coins and a rented hovel. ' +
           'Work, learn a trade, marry, raise children and grow old. When you die, one of your children or grandchildren inherits the house, part of the gold and what you taught them. ' +
           'The Realm changes seven times between 1250 and 1800.</p>' +
         '<form class="form' + (sug.mode === 'daily' ? ' daily' : '') + '" id="f-start" novalidate>' +
@@ -276,10 +281,11 @@ function portrait(p,o){
           '<fieldset class="field free-only"><legend>Age to begin</legend><div class="opts">' + H.SCENARIO_ORDER.map(function (id) {
             var C = H.SCENARIOS[id];
             return '<input type="radio" name="scn" id="sc-' + id + '" value="' + id + '"' + (sug.scenario === id ? ' checked' : '') + '><label for="sc-' + id + '"><b>' + h(C.name) + '</b><span>' + h(C.text) + '</span></label>'; }).join('') + '</div></fieldset>' +
+          geoFields() +
           '<fieldset class="field"><legend>Your coat of arms</legend>' + armsPicker(sug.arms) + '</fieldset>' +
           '<fieldset class="field free-only"><legend>Where you begin</legend><div class="opts">' + H.ORIGIN_ORDER.map(function (id) {
             var O = H.ORIGINS[id];
-            return '<input type="radio" name="origin" id="or-' + id + '" value="' + id + '"' + (sug.origin === id ? ' checked' : '') + '><label for="or-' + id + '"><b>' + h(O.name) + '</b><span>' + h(O.text) + '</span></label>'; }).join('') + '</div></fieldset>' +
+            return '<input type="radio" name="origin" id="or-' + id + '" value="' + id + '"' + (sug.origin === id ? ' checked' : '') + '><label for="or-' + id + '"><b>' + h(O.name) + '</b><span>' + h(O.text.replace(/Hollowford|Stonebridge/g,'your starting settlement')) + '</span></label>'; }).join('') + '</div></fieldset>' +
           '<fieldset class="field free-only"><legend>Difficulty</legend><div class="opts">' + H.DIFF_ORDER.map(function (id) {
             var D = H.DIFF[id];
             return '<input type="radio" name="diff" id="df-' + id + '" value="' + id + '"' + (sug.diff === id ? ' checked' : '') + '><label for="df-' + id + '"><b>' + h(D.name) + '</b><span>' + h(D.text) + '</span></label>'; }).join('') + '</div></fieldset>' +
@@ -461,7 +467,7 @@ function portrait(p,o){
       else if(p==='business') content=v5Sections(parts,function(x){return ['Market','Workshop','Ships and colonies'].indexOf(x.title)>=0;});
       else content=v5Sections(parts,function(x){return ['Yearly accounts','The bank','Holdings','Market','Workshop','Ships and colonies'].indexOf(x.title)<0;});
     } else if(tab==='realm') {
-      title='The Realm';sub='Explore Aldermere and shape your place in history.';
+      title='The Realm';sub=S.geography?'Real settlement pilot · the political map is still fictional.':'Explore Aldermere and shape your place in history.';
       nav=[['map','World map'],['standing','Standing',v5Count('Standing')],['crown','Crown',v5Count('Crown')]];
       parts=v5Parts(realmHTML());
       if(p==='standing') content=v5ActionPanel('Standing')+v5Sections(parts,function(x){return ['Houses of the region','Social rank','Offices'].indexOf(x.title)>=0;});
@@ -1070,13 +1076,16 @@ function portrait(p,o){
   /* ---------- drawing ---------- */
 
   function render() {
+    H.geo.activate(S && S.geography);
     var eraId = S ? H.eraOf(S).id : 'landed';
     app.className = 'app';
     if (!S) { app.innerHTML = startHTML(); }
     else {
       v5Actions = H.listActions(S);
       var body = tab === 'life' ? lifeHTML() : v5Other();
-      app.innerHTML = topHTML() + v5HUD() + body + v5Year() + tabsHTML();
+      var loc=H.geo.current(S), birth=S.geography&&H.geo.resolve(S.geography.country,S.geography.birthplace);
+      var geoNote=loc&&birth?'<div class="pad small muted" style="padding-top:6px;padding-bottom:6px">'+h(H.geo.countryName(S.geography)+' · '+loc.name+' · Born in '+birth.name)+'<br>Real geography pilot · classic political simulation</div>':'';
+      app.innerHTML = topHTML() + geoNote + v5HUD() + body + v5Year() + tabsHTML();
       app.setAttribute('data-tab',tab);
     }
     drawSheet();
@@ -1180,7 +1189,7 @@ function portrait(p,o){
     if (a === 'will') { sheet = { type: 'will' }; render(); return; }
     if (a === 'setwill') { H.setWill(S, v); save(); sheet = null; render(); return; }
     if (a === 'newgame') { sheet = { type: 'newgame' }; render(); return; }
-    if (a === 'newgame-start') { wipe(); S = null; sheet = null; tab = 'life'; v5Pane={family:'household',estate:'residence',realm:'map',chron:'history'};v5Locked={}; sug = H.suggestion(); nameTouched = false; render(); window.scrollTo(0, 0); return; }
+    if (a === 'newgame-start') { wipe(); geoCountry='PT';geoBirth='pt-sacavem'; S = null; sheet = null; tab = 'life'; v5Pane={family:'household',estate:'residence',realm:'map',chron:'history'};v5Locked={}; sug = H.suggestion(); nameTouched = false; render(); window.scrollTo(0, 0); return; }
     if (a === 'reroll') { sug = H.suggestion(sug.sex); sug.house = document.getElementById('in-house') ? document.getElementById('in-house').value : sug.house; nameTouched = false; render(); return; }
   });
 
@@ -1239,6 +1248,7 @@ function portrait(p,o){
     var opts = { name: name, house: house, sex: sx ? sx.value : sug.sex, arms: sug.arms, hints: true };
     if (daily) { opts.daily = today(); opts.seed = H.hash('heirs-' + today()); H.setRng(H.seeded(opts.seed)); }
     else { opts.origin = og ? og.value : 'serf'; opts.diff = df ? df.value : 'normal'; opts.scenario = sc ? sc.value : 'standard'; opts.perks = pk.slice(0, H.perkSlots(metaLoad().done.length)); }
+    if(!daily && geoCountry!=='legacy' && H.geo.resolve(geoCountry,geoBirth)) opts.geography={version:1,country:geoCountry,birthplace:geoBirth};
     S = H.newGame(opts);
     mark = S.n - 1; tab = 'life';
     save(); render(); window.scrollTo(0, 0);
@@ -1249,6 +1259,8 @@ function portrait(p,o){
   });
   document.addEventListener('change', function (ev) {
     var n = ev.target.name;
+    if(n==='geo-country'){geoCountry=ev.target.value;var ps=H.geo.list(geoCountry);geoBirth=ps.length?ps[0].id:'';var sel=document.getElementById('geo-birth');sel.disabled=!ps.length;sel.innerHTML=ps.map(function(p){return '<option value="'+h(p.id)+'">'+h(p.name+' · '+p.region)+'</option>';}).join('');return;}
+    if(n==='geo-birth'){geoBirth=ev.target.value;return;}
     if (n === 'origin' || n === 'diff') { sug[n] = ev.target.value; return; }
     if (n === 'scn') { sug.scenario = ev.target.value; return; }
     if (n === 'mode') { sug.mode = ev.target.value; var fm = document.getElementById('f-start'); if (fm) fm.classList.toggle('daily', sug.mode === 'daily'); return; }
@@ -1289,7 +1301,7 @@ function portrait(p,o){
   /* ---------- start up ---------- */
   function boot(data) {
     S = data && data.S && H.valid(data.S) ? data.S : load();
-    if (S) { v9Finish(); v83PinRoster(!S.visualRoster); mark = S.n; if (S.seed) H.setRng(H.seeded(S.seed + S.n * 7919)); }
+    if (S) { H.geo.activate(S.geography); v9Finish(); v83PinRoster(!S.visualRoster); mark = S.n; if (S.seed) H.setRng(H.seeded(S.seed + S.n * 7919)); }
     render();
   }
   var hot = window.claude && window.claude.hot;
