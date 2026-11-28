@@ -1,9 +1,9 @@
 
-/* Heirs of Aldermere: interface. Draws the game state and handles taps. */
+/* Heirs of the World: interface. Draws the game state and handles taps. */
 (function () {
   'use strict';
   var H = window.Heirs, Art = H.Art;
-  var KEY = 'heirs-of-aldermere-v2';  // kept from version 2: older saves are upgraded on load
+  var KEY = 'heirs-of-the-world-v1'; // separate game, never read or write Aldermere saves
 
   var S = null;            // game state (plain JSON from core.js)
   var tab = 'life';
@@ -59,12 +59,12 @@
   function wipe() { try { localStorage.removeItem(KEY); } catch (e) { /* nothing to remove */ } }
 
   /* ---------- save code: export and import ---------- */
-  function encodeSave() { return 'HEIRS1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
+  function encodeSave() { return 'HOTW1:' + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); }
   function decodeSave(text) {
     var t = String(text || '').trim();
     if (!t) return null;
     try {
-      if (t.charAt(0) !== '{') { t = t.replace(/^HEIRS1:/, '').replace(/\s+/g, ''); t = decodeURIComponent(escape(atob(t))); }
+      if (t.charAt(0) !== '{') { t = t.replace(/^HOTW1:/, '').replace(/\s+/g, ''); t = decodeURIComponent(escape(atob(t))); }
       var o = JSON.parse(t);
       return H.valid(o) ? o : null;
     } catch (e) { return null; }
@@ -259,7 +259,7 @@ function portrait(p,o){
       return '<input type="checkbox" name="perk" id="pk-' + id + '" value="' + id + '"' + (sug.perks.indexOf(id) >= 0 ? ' checked' : '') + '><label for="pk-' + id + '"><b>' + h(P.name) + '</b><span>' + h(P.text) + '</span></label>'; }).join('') + '</div></fieldset>';
   }
   function startHTML() {
-    return '<header class="cover"><p class="tag">A dynasty through the ages</p><h1>Heirs of Aldermere</h1>' +
+    return '<header class="cover"><p class="tag">A dynasty through the ages</p><h1>Heirs of the World</h1>' +
       '<p class="motto">One life at a time. The house must last until 1800.</p></header>' +
       sceneCanvas('landed') +
       '<main class="pad stack" style="padding-top:14px">' +
@@ -1044,7 +1044,7 @@ function portrait(p,o){
   function armsSheet() {
     return '<h2 id="sheet-title">Coat of arms of House ' + h(S.house) + '</h2><p class="note">It grows grander with your rank: a border for burghers, a helm for gentry, a crown for nobles.</p>' + armsPicker(S.arms) + closeBtn();
   }
-  function dailyText() { return 'Heirs of Aldermere, daily challenge ' + S.daily + ': House ' + S.house + ' reached ' + num(S.prestige) + ' prestige in ' + S.gen + ' generations (' + S.year + '). ' + H.verdict(S.prestige) + '.'; }
+  function dailyText() { return 'Heirs of the World, daily challenge ' + S.daily + ': House ' + S.house + ' reached ' + num(S.prestige) + ' prestige in ' + S.gen + ' generations (' + S.year + '). ' + H.verdict(S.prestige) + '.'; }
   function menuSheet() {
     return '<h2 id="sheet-title">Menu</h2><p class="v10-sheetnote">Manage your campaign, review your dynasty and adjust how the journey is presented.</p>' +
       '<div class="v10-menu">' +
