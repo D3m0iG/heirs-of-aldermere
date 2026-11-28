@@ -13,9 +13,10 @@
   sug.origin = 'serf'; sug.diff = 'normal'; sug.perks = []; sug.mode = 'free'; sug.scenario = 'standard'; sug.arms = H.randomArms();
   var nameTouched = false;
   var geoCountry = 'PT', geoBirth = 'pt-sacavem';
+  function geoOptions(list){return list.slice(0,150).map(function(p){return '<option value="'+h(p.id)+'"'+(p.id===geoBirth?' selected':'')+'>'+h(p.name+' · '+p.region)+'</option>';}).join('');}
   function geoFields(){
-    var list = H.geo.list(geoCountry);
-    return '<fieldset class="field free-only"><legend>Real-world origin (pilot)</legend><label for="geo-country">Country</label><select id="geo-country" name="geo-country">'+H.geo.options().concat([{id:'legacy',name:'Aldermere (classic)'}]).map(function(c){return '<option value="'+h(c.id)+'"'+(geoCountry===c.id?' selected':'')+'>'+h(c.name)+'</option>';}).join('')+'</select><label for="geo-birth">Birthplace</label><select id="geo-birth" name="geo-birth"'+(!list.length?' disabled':'')+'>'+list.map(function(p){return '<option value="'+h(p.id)+'"'+(p.id===geoBirth?' selected':'')+'>'+h(p.name+' · '+p.region)+'</option>';}).join('')+'</select><p class="note">Portugal and England pilot: four settlements per country. The map, court and political rules remain the original fictional model for now. Daily challenges use classic Aldermere.</p></fieldset>';
+    var list = H.geo.list(geoCountry);if(geoBirth&&!list.slice(0,150).some(function(p){return p.id===geoBirth;})){var selected=H.geo.resolve(geoCountry,geoBirth);if(selected)list=[selected].concat(list.filter(function(p){return p.id!==geoBirth;}));}
+    return '<fieldset class="field free-only"><legend>Real-world origin (pilot)</legend><label for="geo-country">Country</label><select id="geo-country" name="geo-country">'+H.geo.options().concat([{id:'legacy',name:'Aldermere (classic)'}]).map(function(c){return '<option value="'+h(c.id)+'"'+(geoCountry===c.id?' selected':'')+'>'+h(c.name)+'</option>';}).join('')+'</select><label for="geo-query">Search by town or region</label><input id="geo-query" type="search" autocomplete="off" placeholder="Manchester, Sacavém…"><label for="geo-birth">Birthplace</label><select id="geo-birth" name="geo-birth"'+(!list.length?' disabled':'')+'>'+geoOptions(list)+'</select><p class="note">Portugal and England pilot. Search the settlement catalogue (first 150 matches shown). The map, court and political rules remain the original fictional model for now. Daily challenges use classic Aldermere.</p></fieldset>';
   }
   var v5Pane = {family:'household',estate:'residence',realm:'map',chron:'history'};
   var v5Locked = {};
@@ -1083,7 +1084,7 @@ function portrait(p,o){
     else {
       v5Actions = H.listActions(S);
       var body = tab === 'life' ? lifeHTML() : v5Other();
-      var loc=H.geo.current(S), birth=S.geography&&H.geo.resolve(S.geography.country,S.geography.birthplace);
+      var loc=H.geo.current(S), birth=H.geo.birthplace(S.geography);
       var geoNote=loc&&birth?'<div class="pad small muted" style="padding-top:6px;padding-bottom:6px">'+h(H.geo.countryName(S.geography)+' · '+loc.name+' · Born in '+birth.name)+'<br>Real geography pilot · classic political simulation</div>':'';
       app.innerHTML = topHTML() + geoNote + v5HUD() + body + v5Year() + tabsHTML();
       app.setAttribute('data-tab',tab);
@@ -1248,18 +1249,19 @@ function portrait(p,o){
     var opts = { name: name, house: house, sex: sx ? sx.value : sug.sex, arms: sug.arms, hints: true };
     if (daily) { opts.daily = today(); opts.seed = H.hash('heirs-' + today()); H.setRng(H.seeded(opts.seed)); }
     else { opts.origin = og ? og.value : 'serf'; opts.diff = df ? df.value : 'normal'; opts.scenario = sc ? sc.value : 'standard'; opts.perks = pk.slice(0, H.perkSlots(metaLoad().done.length)); }
-    if(!daily && geoCountry!=='legacy' && H.geo.resolve(geoCountry,geoBirth)) opts.geography={version:1,country:geoCountry,birthplace:geoBirth};
+    if(!daily && geoCountry!=='legacy'){opts.geography=H.geo.create(geoCountry,geoBirth);if(!opts.geography){window.alert('Choose a matching birthplace first.');return;}}
     S = H.newGame(opts);
     mark = S.n - 1; tab = 'life';
     save(); render(); window.scrollTo(0, 0);
   });
   document.addEventListener('input', function (ev) {
+    if(ev.target.id==='geo-query'){var ps=H.geo.search(geoCountry,ev.target.value), sel=document.getElementById('geo-birth');geoBirth=ps.some(function(p){return p.id===geoBirth;})&&ps.slice(0,150).some(function(p){return p.id===geoBirth;})?geoBirth:(ps[0]?ps[0].id:'');sel.disabled=!ps.length;sel.innerHTML=geoOptions(ps);return;}
     if (ev.target.id === 'in-name') { nameTouched = true; sug.name = ev.target.value; }
     if (ev.target.id === 'in-house') sug.house = ev.target.value;
   });
   document.addEventListener('change', function (ev) {
     var n = ev.target.name;
-    if(n==='geo-country'){geoCountry=ev.target.value;var ps=H.geo.list(geoCountry);geoBirth=ps.length?ps[0].id:'';var sel=document.getElementById('geo-birth');sel.disabled=!ps.length;sel.innerHTML=ps.map(function(p){return '<option value="'+h(p.id)+'">'+h(p.name+' · '+p.region)+'</option>';}).join('');return;}
+    if(n==='geo-country'){geoCountry=ev.target.value;var ps=H.geo.list(geoCountry);geoBirth=ps.length?ps[0].id:'';var sel=document.getElementById('geo-birth');document.getElementById('geo-query').value='';sel.disabled=!ps.length;sel.innerHTML=geoOptions(ps);return;}
     if(n==='geo-birth'){geoBirth=ev.target.value;return;}
     if (n === 'origin' || n === 'diff') { sug[n] = ev.target.value; return; }
     if (n === 'scn') { sug.scenario = ev.target.value; return; }
