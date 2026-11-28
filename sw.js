@@ -1,6 +1,6 @@
 /* Bump cache version whenever publishing a new build. */
-const CACHE = 'hoa-v11-heraldry-world', PREFIX = 'hoa-';
-const FILES = ["./index.html", "./style.css", "./assets.js", "./core.js", "./v11-art.js", "./game.js", "./pwa.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const CACHE = 'hoa-v12-geography-pilot', PREFIX = 'hoa-';
+const FILES = ["./index.html", "./style.css", "./assets.js", "./core.js", "./v11-art.js", "./world-geography.js", "./game.js", "./pwa.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener('install', event => {event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(url=>new Request(url,{cache:'reload'})))));});
 self.addEventListener('message', event=>{if(event.data && event.data.type==='ACTIVATE_UPDATE') self.skipWaiting();});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const key of await caches.keys()) if(key.startsWith(PREFIX)&&key!==CACHE) await caches.delete(key); await self.clients.claim();})());});
