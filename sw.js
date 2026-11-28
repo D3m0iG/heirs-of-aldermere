@@ -1,5 +1,5 @@
 /* Bump cache version whenever publishing a new build. */
-const CACHE = 'hoa-v12-geography-pilot', PREFIX = 'hoa-';
+const CACHE = 'hotw-geography-pilot-2', PREFIX = 'hotw-';
 const FILES = ["./index.html", "./style.css", "./assets.js", "./core.js", "./v11-art.js", "./world-geography.js", "./game.js", "./pwa.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener('install', event => {event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(url=>new Request(url,{cache:'reload'})))));});
 self.addEventListener('message', event=>{if(event.data && event.data.type==='ACTIVATE_UPDATE') self.skipWaiting();});
