@@ -1,8 +1,8 @@
 {
-  "id": "./",
-  "name": "Heirs of Aldermere",
-  "short_name": "Aldermere",
-  "description": "A medieval dynasty simulation RPG.",
+  "id": "./heirs-of-the-world",
+  "name": "Heirs of the World",
+  "short_name": "Heirs World",
+  "description": "A real-world alternate-history dynasty simulation.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
